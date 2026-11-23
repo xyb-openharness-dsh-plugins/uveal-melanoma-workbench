@@ -1,0 +1,5 @@
+- insert:
+    - id: uveal-main
+      name: "@xyb-community/uveal-melanoma-workbench"
+      config:
+        root: !!js dshHomePath('uveal')

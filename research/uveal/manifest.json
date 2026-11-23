@@ -1,0 +1,45 @@
+{
+  "topic": "uveal melanoma",
+  "year": "2026",
+  "snapshotDate": "2026-11-23",
+  "retrievedAt": "2026-11-23T01:59:30.247Z",
+  "source": "ClinicalTrials.gov API v2",
+  "tool": "scripts/fetch-uveal-trials-2026.mjs",
+  "queries": [
+    {
+      "key": "uveal_melanoma",
+      "keyword": "uveal melanoma",
+      "note": "英文标准病种名（葡萄膜黑色素瘤）"
+    },
+    {
+      "key": "choroidal_melanoma",
+      "keyword": "choroidal melanoma",
+      "note": "最常见亚位（脉络膜黑色素瘤）"
+    },
+    {
+      "key": "ocular_melanoma",
+      "keyword": "ocular melanoma",
+      "note": "眼部黑色素瘤泛称"
+    }
+  ],
+  "recordCount": 331,
+  "dbCount": 331,
+  "sourceStatusRows": 3,
+  "relevantCount": 277,
+  "recruitingCount": 46,
+  "chinaSiteCount": 6,
+  "honesty": {
+    "sourceApi": "https://clinicaltrials.gov/api/v2/studies",
+    "offlineCorpora": "当前快照直接采自 ClinicalTrials.gov API v2 公开登记接口；ChiCTR/CDE 离线语料未覆盖葡萄膜黑色素瘤，如需国内中心补充需现场联网核验官方登记库",
+    "statusWording": "登记状态 ≠ 有效 ≠ 安全 ≠ 可入组；快照随时间过期，实际入组资格以研究中心与主诊医生核实为准",
+    "mergeRule": "按 NCT 登记号唯一去重合并，保留命中过的查询词来源（mergedSources）"
+  },
+  "files": {
+    "trials-2026.jsonl": {
+      "sha256": "784e28c6c71990ace2e3b66a68a11ee9366ecc2f881d4216fd82e1c9d805ec77"
+    },
+    "uveal_trials_2026.sqlite": {
+      "sha256": "91a0ce7f63f78216bd541719c65b74b118cdb5292b79f2c7a4b1aa6273000c93"
+    }
+  }
+}

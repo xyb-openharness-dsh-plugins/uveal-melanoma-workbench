@@ -1,0 +1,28 @@
+{
+  "packageName": "@xyb-community/uveal-melanoma-workbench",
+  "title": "小瞳宝 UveaPal · 葡萄膜黑色素瘤（Uveal Melanoma）患者与照护者工作台",
+  "repository": "https://github.com/xyb-openharness-dsh-plugins/uveal-melanoma-workbench",
+  "description": "葡萄膜黑色素瘤（Uveal Melanoma · 小瞳宝 UveaPal · NCCN #43）患者与照护者的本机优先工作台：眼部超声尺寸与 AJCC 分期、GNAQ/GNA11/BAP1/3号染色体单体/GEP 分子预后分层与 HLA-A*02:01 状态档案、保眼敷贴放疗/质子治疗与视力眼压随访、肝脏转移监测（肝脏 MRI/LDH/GGT/ALP）与小粉宝风格一图秀、临床试验三档匹配与私密三出口隔离",
+  "slug": "uveal",
+  "layoutMode": "business-first",
+  "businessWidth": 0.65,
+  "targetUsers": "葡萄膜黑色素瘤（脉络膜/睫状体/虹膜）患者本人及协助记录的家属照护者",
+  "scenario": "眼部肿瘤测量与分子预后（3号染色体单体/BAP1/GEP/HLA-A*02:01）建档、敷贴近距离放疗/质子治疗/眼球摘除与抗 VEGF 视网膜并发症随访、规律肝脏 MRI/超声与肝酶转移监测、临床试验匹配与复诊沟通准备",
+  "coreFlow": [
+    "进入工作台并配置本机病历持久化安全目录",
+    "录入并追踪 LDH、GGT、ALP、ALT、患眼肿瘤厚度（mm）、患眼最佳矫正视力 BCVA、眼压 IOP 与视觉/疲劳自评等 4 组 8 项核心指标",
+    "记录眼底/超声测量、分子预后与 HLA 分型、放疗/手术/抗 VEGF 眼内注射及肝脏监测/局部治疗流水",
+    "检索匹配葡萄膜黑色素瘤临床试验并导出复诊沟通摘要（私密记录三出口隔离）"
+  ],
+  "completion": "完成葡萄膜黑色素瘤眼部与分子预后档案、保眼/摘除与视网膜随访、肝脏转移规律监测、临床试验匹配及复诊摘要导出，全量持久化于本机 SQLite",
+  "disease": {
+    "name": "葡萄膜黑色素瘤",
+    "en": "Uveal Melanoma",
+    "slug": "uveal",
+    "brandZh": "小瞳宝",
+    "brandEn": "UveaPal",
+    "catalogNo": "NCCN #43",
+    "logoChar": "瞳",
+    "icd10": "C69.3"
+  }
+}
