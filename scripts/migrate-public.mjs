@@ -31,11 +31,11 @@ const TITLE_OLD = '<title>小瞳宝 UveaPal · 葡萄膜黑色素瘤工作台（
 const TITLE_NEW = '<title>小瞳宝 UveaPal · 葡萄膜黑色素瘤工作台</title>\n  <meta name="robots" content="noindex,nofollow">'
 const BAR_OLD = '    <span>交互原型 v0.1 · 全部为模拟资料 · 虚构合成示例（0 患者访谈 · 0 临床审核）</span>\n    <span>仅本页演示 · 未接入 DSH/AI</span>'
 const BAR_NEW = '    <span>开发版 · 本机 SQLite 持久化 · 虚构合成示例直到导入真实资料（0 患者访谈 · 0 临床审核）</span>\n    <span>版本 <b>__VERSION_DISPLAY__</b></span>'
-const CHIP_OLD = '<span class="ver-chip" id="ver-chip">v0.1.0</span>'
+const CHIP_OLD = '<span class="ver-chip" id="ver-chip">v0.1.1</span>'
 const CHIP_NEW = '<span class="ver-chip" id="ver-chip">__VERSION_DISPLAY__</span>'
-const FOOT_OLD = '<b id="app-version">v0.1.0</b><em id="app-build">2026-11-23</em>'
+const FOOT_OLD = '<b id="app-version">v0.1.1</b><em id="app-build">2026-11-24</em>'
 const FOOT_NEW = '<b id="app-version">__VERSION_DISPLAY__</b><em id="app-build">__BUILD_DATE__</em>'
-const APPINFO_OLD = "var APP_INFO = { version: 'v0.1.0', build: '2026-11-23' }"
+const APPINFO_OLD = "var APP_INFO = { version: 'v0.1.1', build: '2026-11-24' }"
 const APPINFO_NEW = "var APP_INFO = { version: '__VERSION_DISPLAY__', build: '__BUILD_DATE__' }"
 
 const BOOT_BLOCK = `
@@ -51,7 +51,7 @@ const BOOT_BLOCK = `
       if (dead && dead.parentNode) dead.parentNode.removeChild(dead)
     }
   }
-  window.VULVAR_API_BASE = apiBase
+  window.UVEAL_API_BASE = apiBase
   fetch(apiBase + '/api/bootstrap').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status)
     return r.json()
@@ -60,21 +60,21 @@ const BOOT_BLOCK = `
     window.DEMO_DATA.TODAY = b.TODAY
     window.DEMO_DATA.profiles = b.profiles
     if (Array.isArray(b.METRIC_DEFS) && b.METRIC_DEFS.length) window.DEMO_DATA.METRIC_DEFS = b.METRIC_DEFS
-    var app = window.VULVAR_APP
+    var app = window.UVEAL_APP
     if (app && app.render) {
       app.state.profileId = b.profiles[0].id
       app.render()
     }
   }).catch(function (e) {
-    console.warn('[vulvapal] bootstrap 不可用，继续使用演示数据：', String((e && e.message) || e))
+    console.warn('[uvealpal] bootstrap 不可用，继续使用演示数据：', String((e && e.message) || e))
   })
   fetch(apiBase + '/api/trials').then(function (r) {
     return r.ok ? r.json() : null
   }).then(function (t) {
-    if (t && Array.isArray(t.records) && t.records.length && window.VULVAR_APP) {
-      window.VULVAR_APP.state.trialRecords = t.records
-      if (t.total) window.VULVAR_APP.state.trialSnapshotTotal = t.total
-      if (window.VULVAR_APP.state.page === 'trials') window.VULVAR_APP.render()
+    if (t && Array.isArray(t.records) && t.records.length && window.UVEAL_APP) {
+      window.UVEAL_APP.state.trialRecords = t.records
+      if (t.total) window.UVEAL_APP.state.trialSnapshotTotal = t.total
+      if (window.UVEAL_APP.state.page === 'trials') window.UVEAL_APP.render()
     }
   }).catch(function () {})
 })()

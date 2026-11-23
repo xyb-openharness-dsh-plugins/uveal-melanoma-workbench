@@ -27,10 +27,10 @@
     var relOk = Boolean(facts && facts.isUvealSpecific) || RELEVANT.test(haystack)
     out.push({
       state: relOk ? '✓' : '✕',
-      label: '与本台疾病相关（葡萄膜癌 / 葡萄膜鳞癌 / 葡萄膜上皮内瘤变）',
+      label: '与本台疾病相关（葡萄膜黑色素瘤 / 脉络膜 / 睫状体 / 虹膜黑色素瘤）',
       hard: true,
       got: '题目「' + (title.length > 48 ? title.slice(0, 48) + '…' : title) + '」',
-      req: '登记题目或适应症字段包含葡萄膜肿瘤相关词条'
+      req: '登记题目或适应症字段包含葡萄膜黑色素瘤相关词条'
     })
 
     /* ② 研究类型偏好（建档确认后参与对照） */
@@ -67,24 +67,24 @@
       })
     }
 
-    /* ④ 发病通路/病理关键词（仅当患者建档确认了通路） */
-    if (prefPathway === 'hpv_associated') {
-      var mentionsHpv = /\bHPV\b|p16|human papillomavirus|immunotherap|pembrolizumab|nivolumab|cemiplimab|chemoradi/i.test(haystack)
+    /* ④ 分子标记与专科靶向偏好（仅当档案确认了分子标记或靶向治疗阶段） */
+    if (prefPathway === 'tebentafusp_hla' || prefPathway === 'hpv_associated') {
+      var mentionsTarget = /\b(tebentafusp|IMCgp100|gp100|HLA-A\*?02|immunotherap|checkpoint|pd-1|t-cell)\b/i.test(haystack)
       out.push({
-        state: mentionsHpv ? '✓' : '?',
-        label: '登记词条提及 HPV 通路或葡萄膜放化疗/系统研究',
+        state: mentionsTarget ? '✓' : '?',
+        label: '登记词条涉及 Tebentafusp 靶向免疫或 HLA-A*02 限制性治疗',
         hard: false,
-        got: mentionsHpv ? '标题/适应症含 HPV 或相关治疗词条（具体入排需核方案原文）' : '快照摘要未结构化标注 HPV 状态，标为待确认',
-        req: '档案已确认 HPV 依赖型（p16+），实际入排条件以研究方案原文为准'
+        got: mentionsTarget ? '标题/适应症含双特异性靶免或免疫相关词条' : '快照摘要未标注 HLA 靶向状态，标为待确认',
+        req: '档案确认 HLA-A*02:01 状态与靶向免疫对账意向'
       })
-    } else if (prefPathway === 'hpv_independent') {
-      var mentionsSurgery = /surg|sentinel|lymph|margin|vulv|lichen|p53|dVIN|radiotherap/i.test(haystack)
+    } else if (prefPathway === 'bap1_high_risk' || prefPathway === 'hpv_independent') {
+      var mentionsLocal = /\b(plaque|brachytherapy|proton|iodine|125I|bap1|monosomy|radiotherap|local|enucleat)\b/i.test(haystack)
       out.push({
-        state: mentionsSurgery ? '✓' : '?',
-        label: '登记词条涉及葡萄膜手术/切缘/淋巴结或非HPV背景随访',
+        state: mentionsLocal ? '✓' : '?',
+        label: '登记词条涉及巩膜敷贴放疗/质子束/高危分子监测',
         hard: false,
-        got: mentionsSurgery ? '标题/适应症含葡萄膜手术、前哨淋巴结或随访相关词条' : '快照摘要未结构化标注 p53/硬化性苔藓状态，标为待确认',
-        req: '档案已确认 HPV 非依赖型（p53 突变/硬化性苔藓），实际入排条件以方案原文为准'
+        got: mentionsLocal ? '标题/适应症含眼局部敷贴放疗、质子或高危分期词条' : '快照摘要未标注分子核型，标为待确认',
+        req: '档案确认保眼放疗或 BAP1/3号单体高危监测'
       })
     }
 

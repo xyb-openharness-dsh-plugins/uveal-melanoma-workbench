@@ -16,8 +16,8 @@ export const META = {
   panelTitle: '小瞳宝 UveaPal · 葡萄膜黑色素瘤工作台',
   icon: '瞳',
   repository: 'https://github.com/xyb-openharness-dsh-plugins/uveal-melanoma-workbench',
-  description: '葡萄膜黑色素瘤（Uveal Cancer · 小瞳宝 UveaPal · NCCN #59）患者与照护者的本机优先工作台：2021 FIGO 分期原话与 HPV/p53 双通路档案、手术切缘 ≥8mm 与 SLN/IFLD 淋巴结记录、4 组 8 项核心指标与独立归一化多指标一图秀、会阴切口愈合与双下肢腿围差监测、硬化性苔藓维持与放疗湿性脱皮专护、私密记录三出口隔离。',
-  audience: '葡萄膜黑色素瘤患者本人、硬化性苔藓/VIN 随访者与授权家属照护者',
+  description: '葡萄膜黑色素瘤（Uveal Melanoma · 小瞳宝 UveaPal · NCCN #59）患者与照护者的本机优先工作台：AJCC第8版/COMS分类、GNAQ/GNA11/BAP1/3号单体/GEP分子预后分层与HLA-A*02:01状态档案、眼部超声尺寸（基底长径与顶高）与视力眼压随访、保眼敷贴放疗(125I)/质子治疗与局部切除、终身肝脏转移筛查监测（肝脏MRI/超声/LDH/ALP）与多指标一图秀、临床试验三档匹配与私密三出口隔离。',
+  audience: '葡萄膜黑色素瘤（脉络膜/睫状体/虹膜）患者本人与授权家属照护者',
   requirements: '本机数据整理；仅回顾不解读，不做诊断、不分期推算、不推荐用药。',
   author: '小瞳宝社区贡献者',
 }
@@ -164,7 +164,7 @@ export function buildPanel(React, layout, host) {
   function onboardingPrompt() {
     return [
       '你正在协助我使用「小瞳宝 UveaPal · 葡萄膜黑色素瘤工作台」。它只整理本机公开记录，不做诊断、不分期推算、不推荐用药。',
-      '里面是我自己记录的 2021 FIGO 原话、手术切缘毫米数与 SLN/IFLD 淋巴结病理、4 组 8 项核心指标、会阴切口愈合与双下肢腿围差日志及复诊问题清单。',
+      '里面是我自己记录的 AJCC 第 8 版/COMS 分类、GNAQ/GNA11/BAP1/3号单体分子预后、眼部超声尺寸（基底长径与顶高）、敷贴放疗/局部手术/抗VEGF经历、终身肝转移监测指标（LDH/ALP/肝MRI）及复诊问题清单。',
       '请帮我把公开记录整理成复诊沟通用语；没有记录的内容请写“没有”，严禁推测或复述私密记录。',
     ].join('\n')
   }

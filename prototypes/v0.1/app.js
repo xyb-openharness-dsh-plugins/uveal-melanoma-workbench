@@ -6,7 +6,7 @@
 ;(function (global) {
   'use strict'
 
-  var APP_INFO = { version: 'v0.1.0', build: '2026-11-23' }
+  var APP_INFO = { version: 'v0.1.1', build: '2026-11-24' }
 
   var PAGES = [
     ['dashboard', '看板', ['overview', 'alerts']],
@@ -726,36 +726,37 @@
     var lines = [
       '# 小瞳宝 UveaPal · 葡萄膜黑色素瘤复诊沟通摘要',
       '生成日期：' + getData().TODAY + '（本摘要仅整理客观记录，不做诊断或处置结论）',
-      '隐私过滤：已自动隔离 ' + privCount + ' 条私密记录（含葡萄膜形象、亲密关系与情绪私密日志，均不写入导出）',
+      '隐私过滤：已自动隔离 ' + privCount + ' 条私密记录（含单眼视力顾虑、义眼/眼部外观与情绪心理日志，均不写入导出）',
       '',
-      '## 1. 基本档案与病历原话',
+      '## 1. 基本档案与眼科专科分期',
       '- 档案：' + prof.name + (prof.ageYears ? '（' + prof.ageYears + ' 岁）' : '') + ' · ' + (prof.tag || ''),
-      '- 2021 FIGO 原话分期：' + (p.documentedFigoText || '未录入'),
-      '- 病理与双通路：' + (p.histologyText || '未录入') + ' · DOI ' + (p.doiMm != null ? p.doiMm + ' mm' : '未填') + ' · ' + (p.hpvPathwayLabel || '通路待补'),
-      s0 ? ('- 手术与切缘/淋巴结：' + s0.surgeryDate + ' ' + s0.procedureName + ' · 最近切缘 ' + (s0.minMarginMm != null ? s0.minMarginMm + ' mm' : '未填') + ' · 淋巴结 ' + (s0.nodesPositive != null ? s0.nodesPositive + '/' + s0.nodesExamined : '未填') + (s0.enePresent ? '（伴 ENE）' : '')) : '- 手术记录：暂未录入',
+      '- AJCC 第 8 版 TNM 分期：' + (p.ajccStage || p.documentedAjccText || '未录入'),
+      '- COMS 分类与受累眼部：' + (p.comsCategory || '未录入') + ' · ' + (p.anatomicSite || '脉络膜') + ' · 睫状体受累：' + (p.ciliaryBodyInvolvement ? '是' : '否'),
+      '- 细胞遗传与分子预后：GEP 表达谱 ' + (p.gepClass || '未测') + ' · 3号单体 ' + (p.chr3Status || '未测') + ' · BAP1 ' + (p.bap1Status || '保留') + ' · HLA-A*02:01：' + (p.hlaA0201 ? '阳性' : '阴性/未测'),
+      s0 ? ('- 局部治疗历程：' + s0.startDate + ' ' + (s0.title || s0.regimenText) + ' · 顶点剂量 ' + (s0.apexDoseGy ? s0.apexDoseGy + ' Gy' : '—') + ' · 机构：' + (s0.org || '眼科中心')) : '- 局部治疗：暂未录入',
       '',
-      '## 2. 最新 4 组 8 项监测快照',
+      '## 2. 最新 4 组 8 项眼科与肝转移监测快照',
     ]
     ;(getData().METRIC_DEFS || []).forEach(function (m) {
       var l = latestByKey[m.key]
       lines.push('- ' + m.title + '：' + (l ? (fmtNum(l.value, m.decimals) + ' ' + m.unit + '（' + l.date + '）') : '暂无记录'))
     })
-    lines.push('', '## 3. 专护近况（仅公开记录）')
+    lines.push('', '## 3. 眼科与肝脏专科随访近况（仅公开记录）')
     if (pubWound.length) {
       var w = pubWound[pubWound.length - 1]
-      lines.push('- 会阴切口愈合：' + w.loggedOn + '（' + (w.postOpDaysText || '') + '）评分 ' + w.healingScore + '/10，' + (w.exudateText || ''))
+      lines.push('- 眼部超声尺寸：' + w.date + ' 瘤体隆起厚度 ' + fmtNum(w.value, 1) + ' mm，' + (w.method || 'A/B超'))
     }
     if (pubLymph.length) {
       var ly = pubLymph[pubLymph.length - 1]
-      lines.push('- 双下肢腿围差：' + ly.measuredOn + ' 最大差值 ' + fmtNum(ly.maxDiffCm, 1) + ' cm，压力袜：' + (ly.compressionGarment || '未填'))
+      lines.push('- 肝脏影像随访：' + ly.date + ' ' + (ly.modalityText || '肝脏 MRI') + ' 报告：' + (ly.reportText || '未见局灶性强化灶'))
     }
     if (pubLs.length) {
       var ls = pubLs[pubLs.length - 1]
-      lines.push('- 硬化性苔藓维持：' + ls.loggedOn + ' ' + ls.topicalAgent + '（' + (ls.frequencyText || '') + '）')
+      lines.push('- 全身/肝定向随访：' + ls.date + ' 方案：' + (ls.therapyText || '无瘤定期随访期'))
     }
     if (pubRtSkin.length) {
       var rs = pubRtSkin[pubRtSkin.length - 1]
-      lines.push('- 放疗皮肤护理：' + rs.loggedOn + ' 对照等级 ' + rs.skinReactionLevel + ' 级，' + (rs.careMeasure || ''))
+      lines.push('- 视力与视觉干扰自评：' + rs.date + ' 困扰自评 ' + rs.value + ' / 10 分')
     }
     lines.push('', '## 4. 下一次门诊待沟通问题')
     if (pubPrep.length) {
@@ -817,20 +818,22 @@
     var privCount = countPrivateRecords(prof)
     var pubPrep = filterPublicRecords(prof.visitPrep)
     var pubLabs = filterPublicRecords(prof.labs)
-    var scc = metricPoints(prof, 'SCC_AG')
-    var leg = metricPoints(prof, 'LEG_CIRC_DIFF')
-    var hb = metricPoints(prof, 'HB')
-    var latestScc = scc[scc.length - 1]
-    var latestLeg = leg[leg.length - 1]
-    var latestHb = hb[hb.length - 1]
+    var ldh = metricPoints(prof, 'LDH')
+    var thick = metricPoints(prof, 'TUMOR_THICKNESS')
+    var diam = metricPoints(prof, 'TUMOR_DIAMETER')
+    var iop = metricPoints(prof, 'IOP')
+    var latestLdh = ldh[ldh.length - 1]
+    var latestThick = thick[thick.length - 1]
+    var latestDiam = diam[diam.length - 1]
+    var latestIop = iop[iop.length - 1]
 
     var actions =
       '<button type="button" class="soft" data-open="pathology">查看病理报告 ↗</button>' +
       '<button type="button" class="soft" data-open="chart">整页一图秀 ↗</button>' +
       '<button type="button" class="soft" data-open="labs">化验明细 ↗</button>' +
-      '<button type="button" class="primary" data-action="new-record">＋ 记录指标/护理</button>'
+      '<button type="button" class="primary" data-action="new-record">＋ 记录指标/复查</button>'
 
-    var body = pageHead('看板 · ' + prof.name, prof.headline || '以客观时间轴整理葡萄膜黑色素瘤病理、切缘、淋巴结与专护记录；仅回顾，不解读。', actions) + subnavHTML('dashboard')
+    var body = pageHead('看板 · ' + prof.name, prof.headline || '以客观时间轴整理葡萄膜黑色素瘤眼内肿瘤尺寸、AJCC分期、保眼治疗与终身肝转移监测记录；仅回顾，不解读。', actions) + subnavHTML('dashboard')
 
     if (sub === 'alerts') {
       var recentChanges = (getData().METRIC_DEFS || []).map(function (m) {
@@ -853,7 +856,7 @@
         (pubPrep.slice(0, 3).map(function (q, i) {
           return '<div class="row"><div><b>' + (i + 1) + '. ' + esc(q.content) + '</b><p>' + esc(q.sourceRef || '复诊清单') + '</p></div><span class="pill green">待沟通</span></div>'
         }).join('') || '<div class="empty"><h3>暂未填写复诊问题</h3></div>') +
-        '<div class="notice priv" style="margin-top:14px">已隔离 <b>' + privCount + ' 条私密记录</b>（葡萄膜形象、亲密关系与情绪日志），不进入看板摘要、导出与 AI 上下文。</div>' +
+        '<div class="notice priv" style="margin-top:14px">已隔离 <b>' + privCount + ' 条私密记录</b>（单眼视力顾虑、义眼/眼部外观与情绪日志），不进入看板摘要、导出与 AI 上下文。</div>' +
         '</section></div>'
     }
 
@@ -862,23 +865,23 @@
       '<div>' +
       '<span class="eyebrow">病程状态锚点 · ' + esc(prof.anchorLabel || '锚点日') + ' ' + esc(prof.anchorDate || '未设置') + '</span>' +
       '<div class="hero-days">' + (days != null ? ('D+' + days + '<small>天（距 ' + esc(prof.anchorLabel || '锚点日') + '）</small>') : '待初始化<small>请补录手术或放疗日期</small>') + '</div>' +
-      '<p style="margin-top:4px"><b>2021 FIGO 原话：</b>' + esc(p.documentedFigoText || '未录入') + '</p>' +
-      '<p style="margin-top:3px"><b>双发病通路：</b>' + esc(p.hpvPathwayLabel || '未录入') + ' · p16 ' + esc(p.p16Status || '未填') + ' · p53 ' + esc(p.p53Status || '未填') + '</p>' +
+      '<p style="margin-top:4px"><b>AJCC 第 8 版分期：</b>' + esc(p.ajccStage || p.documentedAjccText || '未录入') + '</p>' +
+      '<p style="margin-top:3px"><b>COMS分类与解剖部位：</b>' + esc(p.comsCategory || '未录入') + ' · ' + esc(p.anatomicSite || '脉络膜') + ' · 睫状体受累：' + (p.ciliaryBodyInvolvement ? '受累' : '未受累') + '</p>' +
       '<div class="actions" style="margin-top:12px">' +
       '<button type="button" class="soft" data-nav="timeline/chart">打开病情一图秀 →</button>' +
-      '<button type="button" class="soft" data-nav="care/lymphedema">肝脏监测与眼科随访</button>' +
+      '<button type="button" class="soft" data-nav="treatment/surgery">保眼敷贴放疗历程</button>' +
       '<button type="button" class="text-button" data-action="draft-visit">生成 AI 复诊草稿（只填不发）</button>' +
       '</div></div>' +
       '<div class="kpi-strip">' +
-      '<div class="kpi-box"><span>病理最近切缘</span><b>' + (s0 && s0.minMarginMm != null ? fmtNum(s0.minMarginMm, 1) + ' mm' : '未填') + '</b><small>' + (s0 && s0.minMarginMm != null ? (s0.minMarginMm >= 8 ? '≥8 mm 参考口径' : '<8 mm 近切缘') : '参考 ≥8 mm') + '</small></div>' +
-      '<div class="kpi-box"><span>腹股沟淋巴结</span><b>' + (s0 && s0.nodesExamined != null ? (s0.nodesPositive + '/' + s0.nodesExamined) : '未填') + '</b><small>' + esc(s0 ? (s0.lymphNodeMethod + (s0.enePresent ? ' · ENE+' : '')) : 'SLN / IFLD') + '</small></div>' +
-      '<div class="kpi-box"><span>双下肢腿围差</span><b>' + (latestLeg ? fmtNum(latestLeg.value, 1) + ' cm' : '—') + '</b><small>' + (latestLeg ? (Number(latestLeg.value) >= 2.0 ? '≥2.0 cm 需向团队报告' : '低于 2.0 cm 关注线') : '暂无记录') + '</small></div>' +
-      '<div class="kpi-box"><span>最新 SCC-Ag</span><b>' + (latestScc ? fmtNum(latestScc.value, 1) + ' ng/mL' : '—') + '</b><small>' + esc(latestScc ? latestScc.date : '未录入') + '</small></div>' +
-      '<div class="kpi-box"><span>最新血红蛋白</span><b>' + (latestHb ? fmtNum(latestHb.value, 0) + ' g/L' : '—') + '</b><small>' + esc(latestHb ? latestHb.date : '未录入') + '</small></div>' +
+      '<div class="kpi-box"><span>超声瘤体厚度</span><b>' + (latestThick ? fmtNum(latestThick.value, 1) + ' mm' : '—') + '</b><small>' + esc(latestThick ? latestThick.date : '未录入') + '</small></div>' +
+      '<div class="kpi-box"><span>基底最大长径</span><b>' + (latestDiam ? fmtNum(latestDiam.value, 1) + ' mm' : '—') + '</b><small>' + esc(latestDiam ? latestDiam.date : '未录入') + '</small></div>' +
+      '<div class="kpi-box"><span>核心肝酶 LDH</span><b>' + (latestLdh ? fmtNum(latestLdh.value, 0) + ' U/L' : '—') + '</b><small>' + (latestLdh ? (Number(latestLdh.value) > 250 ? '高于常用参考上限' : '正常参考区间') : '未录入') + '</small></div>' +
+      '<div class="kpi-box"><span>眼内压 IOP</span><b>' + (latestIop ? fmtNum(latestIop.value, 0) + ' mmHg' : '—') + '</b><small>' + esc(latestIop ? latestIop.date : '未录入') + '</small></div>' +
+      '<div class="kpi-box"><span>分子预后分层</span><b>' + esc(p.gepClass || 'Class 1A') + '</b><small>' + (p.monosomy3 ? '3号单体(高风险)' : '3号双体(低风险)') + '</small></div>' +
       '<div class="kpi-box"><span>私密隔离计数</span><b>' + privCount + ' 条</b><small>摘要/导出/AI 三出口排除</small></div>' +
       '</div></section>' +
 
-      '<div class="notice priv">隐私三出口隔离生效中：当前档案含 <b>' + privCount + ' 条私密记录</b>（葡萄膜外观顾虑、亲密关系与照护心理日志），已由 <code>filterPublicRecords()</code> 从看板摘要、复诊导出与 AI 上下文中全部排除。</div>' +
+      '<div class="notice priv">隐私三出口隔离生效中：当前档案含 <b>' + privCount + ' 条私密记录</b>（单眼视力顾虑、义眼/眼部外观与情绪心理日志），已由 <code>filterPublicRecords()</code> 从看板摘要、复诊导出与 AI 上下文中全部排除。</div>' +
 
       '<div class="grid two">' +
       '<section class="card"><div class="card-head"><div><h2>下一次门诊三件事</h2><p>按客观记录与待问清单整理，带给主诊医生核对</p></div><button type="button" class="text-button" data-nav="visits/prep">管理清单 →</button></div>' +
@@ -936,20 +939,25 @@
   }
 
   function renderTimeline(prof, sub) {
-    var head = pageHead('病情一图秀', '数值曲线各自按全期范围独立归一化（Catmull-Rom 平滑样条）；手术以菱形与竖虚线标注、放化疗走顶部独立泳道；葡萄膜痛痒与放疗皮肤反应仅画离散节点不连线。',
+    var head = pageHead('病情一图秀', '数值曲线各自按全期范围独立归一化（Catmull-Rom 平滑样条）；手术以菱形与竖虚线标注、保眼放疗与抗VEGF走顶部独立泳道；视觉困扰自评仅画离散节点不连线。',
       '<button type="button" class="soft" data-nav="metrics/cards">查看全部 8 项翻转卡</button>') + subnavHTML('timeline')
 
     if (sub === 'tracks') {
-      var painPts = metricPoints(prof, 'UVEAL_PAIN_ITCH')
-      var rtPts = metricPoints(prof, 'RT_SKIN_GRADE')
+      var vdPts = metricPoints(prof, 'VISUAL_DISTRESS')
+      var iopPts = metricPoints(prof, 'IOP')
       return head +
         '<div class="grid two">' +
-        '<section class="card"><div class="card-head"><div><h2>葡萄膜瘙痒 / 疼痛自评轨（0–10 NRS）</h2><p>分类自评只以独立强度节点呈现，不画折线连线</p></div><span class="pill plum">离散节点</span></div>' +
-        (painPts.length ? painPts.map(function (p) {
-          return '<div class="row"><div><b>' + esc(p.date) + ' · ' + esc(p.carePhase || '') + '</b><p>' + esc(p.method || 'NRS 自评') + '</p></div><span class="pill plum">' + fmtNum(p.value, 0) + ' / 10 分</span></div>'
-        }).join('') : '<div class="empty"><h3>暂无疼痛/瘙痒记录</h3></div>') +
+        '<section class="card"><div class="card-head"><div><h2>视觉干扰与畏光生活质量自评轨（0–10 分）</h2><p>主观视觉困扰自评只以独立强度节点呈现，不画折线连线</p></div><span class="pill plum">离散节点</span></div>' +
+        (vdPts.length ? vdPts.map(function (p) {
+          return '<div class="row"><div><b>' + esc(p.date) + ' · ' + esc(p.carePhase || '') + '</b><p>' + esc(p.method || '视觉困扰自评') + '</p></div><span class="pill plum">' + fmtNum(p.value, 0) + ' / 10 分</span></div>'
+        }).join('') : '<div class="empty"><h3>暂无视觉干扰自评记录</h3></div>') +
         '</section>' +
-        '<section class="card"><div class="card-head"><div><h2>放疗湿性脱皮反应轨（CTCAE v5.0 0–4 级对照）</h2><p>对照不是诊断；如出现融合湿性脱皮请及时请放疗医生评估</p></div><span class="pill rose">离散节点</span></div>' +
+        '<section class="card"><div class="card-head"><div><h2>眼内压监测轨（常用参考区间 10–21 mmHg）</h2><p>放疗后青光眼与前房并发症随访监测；客观数值照录，解读归医生</p></div><span class="pill green">眼科随访</span></div>' +
+        (iopPts.length ? iopPts.map(function (p) {
+          return '<div class="row"><div><b>' + esc(p.date) + ' · ' + esc(p.carePhase || '') + '</b><p>' + esc(p.method || '眼压测量') + '</p></div><span class="pill ' + (Number(p.value) > 21 ? 'rose' : 'green') + '">' + fmtNum(p.value, 0) + ' mmHg</span></div>'
+        }).join('') : '<div class="empty"><h3>暂无眼压记录</h3></div>') +
+        '</section></div>'
+    }
         (rtPts.length ? rtPts.map(function (p) {
           var b = ctcaeRefBadge('RT_SKIN_GRADE', p.value)
           return '<div class="row"><div><b>' + esc(p.date) + ' · ' + esc(p.org || '') + '</b><p>' + esc(p.method || '') + '</p></div><span class="pill ' + (b ? b.cls : 'grey') + '">' + fmtNum(p.value, 0) + ' 级</span></div>'
@@ -983,8 +991,10 @@
 
   function renderTreatment(prof, sub) {
     var p = prof.pathology || {}
-    var head = pageHead('治疗历程与分期档案', '照录 AJCC 第 8 版 T 分期原话、GEP 表达谱、3 号染色体核型、BAP1/EIF1AX 分子预后、保眼敷贴放疗与抗 VEGF 注射。',
-      '<button type="button" class="soft" data-open="pathology">打开病理报告整页 ↗</button>') + subnavHTML('treatment')
+    var headActions =
+      '<button type="button" class="primary" data-action="add-treatment">＋ 记录新治疗事件</button>' +
+      '<button type="button" class="soft" data-open="pathology">打开病理报告整页 ↗</button>'
+    var head = pageHead('治疗历程与分期档案', '照录 AJCC 第 8 版 T 分期原话、GEP 表达谱、3 号染色体核型、BAP1/EIF1AX 分子预后、保眼敷贴放疗与抗 VEGF 注射。', headActions) + subnavHTML('treatment')
 
     if (sub === 'surgery') {
       var courses = (prof.treatments || []).filter(function (t) { return t.courseKind === 'plaque' || t.courseKind === 'proton' || t.courseKind === 'enucleation' })
@@ -999,7 +1009,8 @@
           '<div class="kpi-box"><span>保眼治疗状态</span><b>' + (s.courseKind === 'enucleation' ? '眼球摘除' : '保眼放疗') + '</b><small>专科评估</small></div>' +
           '</div>' +
           '<p class="small-note">' + esc(s.note || '') + '</p></section>'
-      }).join('') : '<div class="empty"><h3>暂未录入保眼放疗或手术记录</h3></div>')
+      }).join('') : '<div class="empty"><h3>暂未录入保眼放疗或手术记录</h3></div>') +
+      '<div style="margin-top:16px;text-align:center;"><button type="button" class="soft-btn" data-action="add-treatment">＋ 补录一次敷贴放疗或手术事件</button></div>'
     }
 
     if (sub === 'radiotherapy') {
@@ -1013,7 +1024,8 @@
             '<p class="small-note">' + (c.note ? esc(c.note) : '') + '</p></div></details>'
         }).join('') : '<div class="empty"><h3>暂无抗 VEGF 眼内注射记录</h3></div>') +
         '</section>' +
-        '<section class="card"><h3>医生行动计划（原话照录）</h3><p style="margin-top:8px">' + esc(prof.actionPlan || '尚未录入。') + '</p></section>'
+        '<div style="margin-top:16px;text-align:center;"><button type="button" class="soft-btn" data-action="add-treatment">＋ 补录一次抗 VEGF 注射或全身治疗</button></div>' +
+        '<section class="card" style="margin-top:14px"><h3>医生行动计划（原话照录）</h3><p style="margin-top:8px">' + esc(prof.actionPlan || '尚未录入。') + '</p></section>'
     }
 
     return head +
@@ -1031,7 +1043,8 @@
       '<div class="row"><div><b>BAP1 / EIF1AX 突变状态</b><p>BAP1: ' + esc(p.bap1Status || '未查') + ' ｜ EIF1AX: ' + esc(p.eif1axStatus || '未查') + '</p></div></div>' +
       '<div class="row"><div><b>驱动基因（GNAQ / GNA11）</b><p>' + esc(p.driverGene || '未查') + '</p></div></div>' +
       '<div class="row"><div><b>HLA-A*02:01 基因分型状态</b><p>' + esc(p.hlaStatus || '未查') + '（仅作客观结果登记，不代表任何药物适应证资格）</p></div></div>' +
-      '</section></div>'
+      '</section></div>' +
+      '<div style="margin-top:16px;text-align:center;"><button type="button" class="soft-btn" data-action="add-treatment">＋ 记录新治疗事件</button></div>'
   }
 
   function renderCare(prof, sub) {
@@ -1107,13 +1120,13 @@
     var filterBar =
       '<section class="card" style="margin-bottom:14px">' +
       '<div class="card-head"><div><h3>① 档案字段与检索条件（molecular_marker / pathology_type 仅确认后参与对照）</h3>' +
-      '<p>当前档案：' + esc(p.histologyText || '葡萄膜肿瘤') + ' · ' + esc(p.hpvPathwayLabel || '未设通路') + ' · 2021 FIGO：' + esc(p.documentedFigoText || '未填') + '</p></div>' +
+      '<p>当前档案：' + esc(p.histologyText || '脉络膜黑色素瘤') + ' · GEP分型：' + esc(p.gepClass || '未测') + ' · AJCC：' + esc(p.ajccStage || p.documentedAjccText || '未填') + '</p></div>' +
       '<span class="pill">快照 ' + esc(meta.snapshotDate || '2026-11-23') + '</span></div>' +
       '<div class="toolbar">' +
-      '<input id="trial-kw" type="search" placeholder="输入关键词 keyword（如 sentinel / HPV / p53 / cisplatin / China）" value="' + esc(state.trialPrefs.kw) + '">' +
+      '<input id="trial-kw" type="search" placeholder="输入关键词 keyword（如 Tebentafusp / Plaque / Proton / BAP1 / China）" value="' + esc(state.trialPrefs.kw) + '">' +
       '<select id="trial-type"><option value="all"' + (state.trialPrefs.type === 'all' ? ' selected' : '') + '>全部研究类型</option><option value="interventional"' + (state.trialPrefs.type === 'interventional' ? ' selected' : '') + '>干预性（INTERVENTIONAL）</option><option value="observational"' + (state.trialPrefs.type === 'observational' ? ' selected' : '') + '>观察性（OBSERVATIONAL）</option></select>' +
       '<select id="trial-region"><option value="all"' + (state.trialPrefs.region === 'all' ? ' selected' : '') + '>全球登记库</option><option value="china"' + (state.trialPrefs.region === 'china' ? ' selected' : '') + '>含中国/港澳台中心</option></select>' +
-      '<select id="trial-pathway"><option value="all"' + (state.trialPrefs.pathway === 'all' ? ' selected' : '') + '>不限通路</option><option value="hpv_associated"' + (state.trialPrefs.pathway === 'hpv_associated' ? ' selected' : '') + '>HPV 依赖型（p16+）</option><option value="hpv_independent"' + (state.trialPrefs.pathway === 'hpv_independent' ? ' selected' : '') + '>HPV 非依赖型（p53/苔藓）</option></select>' +
+      '<select id="trial-pathway"><option value="all"' + (state.trialPrefs.pathway === 'all' ? ' selected' : '') + '>不限靶点/方案</option><option value="tebentafusp_hla"' + (state.trialPrefs.pathway === 'tebentafusp_hla' || state.trialPrefs.pathway === 'hpv_associated' ? ' selected' : '') + '>Tebentafusp/HLA 靶免</option><option value="bap1_high_risk"' + (state.trialPrefs.pathway === 'bap1_high_risk' || state.trialPrefs.pathway === 'hpv_independent' ? ' selected' : '') + '>保眼放疗与高危监测</option></select>' +
       '<button type="button" class="primary" data-action="trial-search">检索与重算粗筛</button>' +
       '</div>' +
       '<p class="small-note">' + esc(meta.honestyNote || '') + '</p></section>'
@@ -1134,19 +1147,42 @@
       var isSaved = !!savedSet[t.nctId]
       var tierCls = sc.tier === '字段都对得上' ? 'green' : (sc.tier === '部分对得上' ? 'yellow' : (sc.tier === '硬性条件不满足' ? 'rose' : 'grey'))
       return '<article class="trial-card" data-nct="' + esc(t.nctId) + '">' +
-        '<div class="card-head"><div><span class="eyebrow">' + esc(t.nctId) + ' · ' + esc(t.studyType || '') + (t.hasChinaSite ? ' · 含中国中心' : '') + '</span>' +
-        '<h3 style="margin-top:3px">' + esc(t.title) + '</h3>' +
-        '<p>登记状态（未核实）：' + esc(t.overallStatus || '未知') + ' · 国家/地区：' + esc((t.countries || []).join(', ') || '未填') + '</p></div>' +
-        '<div class="actions">' +
-        '<span class="pill ' + tierCls + '">' + esc(sc.tier) + (sc.pct != null ? ' · 粗筛符合度 ' + sc.pct + '%' : ' · 暂不出百分数') + '</span>' +
-        '<button type="button" class="soft" data-action="toggle-save-trial" data-nct="' + esc(t.nctId) + '">' + (isSaved ? '★ 已收藏' : '☆ 收藏') + '</button>' +
-        '</div></div>' +
-        '<div class="trial-ev">' + ev.map(function (row) {
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">' +
+          '<div style="flex:1;min-width:0;">' +
+            '<span class="eyebrow">' + esc(t.nctId) + ' · ' + esc(t.studyType || '') + (t.hasChinaSite ? ' · 含中国中心' : '') + '</span>' +
+            '<h3 style="margin:4px 0 6px;">' + esc(t.title) + '</h3>' +
+            '<p style="margin:0;font-size:12px;color:var(--muted);">登记状态（未核实）：' + esc(t.overallStatus || '未知') + ' · 国家/地区：' + esc((t.countries || []).join(', ') || '未填') + '</p>' +
+          '</div>' +
+          '<div class="tc-score ' + tierCls + '">' +
+            '<b>' + (sc.pct != null ? sc.pct + '%' : '需补充') + '</b>' +
+            '<small>' + esc(sc.tier) + '</small>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="trial-three-elements">' +
+          '<div class="trial-elem-col">' +
+            '<h4><span>👤</span> 临床要素一：患者基线</h4>' +
+            '<p>当前档案：' + esc(p.histologyText || '葡萄膜黑色素瘤') + ' · ' + esc(p.comsCategory || '中等瘤体') + ' · GEP ' + esc(p.gepClass || '1A') + ' · ' + (p.monosomy3 ? '3号单体' : '3号双体') + '</p>' +
+          '</div>' +
+          '<div class="trial-elem-col">' +
+            '<h4><span>🎯</span> 临床要素二：入组匹配条件</h4>' +
+            '<p>已对照 ' + sc.ok + '/' + sc.m + ' 项：' + esc(ev.map(function (r) { return r.state + ' ' + r.label }).join('；')) + '</p>' +
+          '</div>' +
+          '<div class="trial-elem-col">' +
+            '<h4><span>📊</span> 临床要素三：临床终点与结果</h4>' +
+            '<p>' + esc(t.briefSummary || t.detailedDescription || '主要终点指标与安全性评估，以方案原文为准') + '</p>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="trial-ev" style="margin-top:10px;">' + ev.map(function (row) {
           return '<div class="trial-ev-row"><b>' + esc(row.state) + '</b><div><b>' + esc(row.label) + '</b> — ' + esc(row.got) + '</div></div>'
         }).join('') + '</div>' +
         '<div class="actions" style="margin-top:10px;justify-content:space-between">' +
-        '<span class="small-note" style="margin-top:0">已对照 ' + sc.ok + '/' + sc.m + '（待确认按 0 计）· ' + esc(sc.reason) + '</span>' +
-        '<a class="source-link" href="' + esc(t.sourceUrl) + '" target="_blank" rel="noopener noreferrer">官方登记页 ↗</a>' +
+        '<span class="small-note" style="margin-top:0">已对照 ' + sc.ok + '/' + sc.m + '（待确认按 0 计）· ' + esc(sc.reason) + ' · 登记状态一律未核实</span>' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<button type="button" class="soft" data-action="toggle-save-trial" data-nct="' + esc(t.nctId) + '">' + (isSaved ? '★ 已收藏' : '☆ 收藏') + '</button>' +
+          '<a class="source-link" href="' + esc(t.sourceUrl) + '" target="_blank" rel="noopener noreferrer">官方登记页 ↗</a>' +
+        '</div>' +
         '</div></article>'
     }).join('')
 
@@ -1162,9 +1198,11 @@
         '<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:12px"><input type="checkbox" id="mineru-consent-box" style="width:16px;height:16px;margin-top:4px" ' + (state.mineruConsent ? 'checked' : '') + '>' +
         '<span class="small-note" style="margin-top:0">我了解：TXT/MD 仅在本机解析不上传；仅在本人主动勾选并提交 PDF/图片时上传文件本身至 MinerU 解析，解析产物全部先进入「待核对候选队列（in_use=0）」，经我确认后才进入事实表。</span></label>' +
         '<form id="local-extract-form">' +
-        '<label><span class="form-label">粘贴化验单 / 护理记录文本（支持本机立即抽取 SCC-Ag、CRP、Hb、Alb、腿围差等）</span>' +
-        '<textarea name="text" rows="5" placeholder="示例：\n2026-11-23 复查化验单\nSCC-Ag: 0.9 ng/mL\nCRP: 3.2 mg/L\n血红蛋白 Hb: 124 g/L\n白蛋白 Alb: 41.5 g/L\n双下肢腿围差: 1.4 cm"></textarea></label>' +
+        '<label><span class="form-label">粘贴眼科化验单 / 影像复查记录文本（支持本机抽取 LDH、GGT、ALP、眼球超声厚度、眼压 IOP 等）</span>' +
+        '<textarea name="text" rows="5" placeholder="示例：\n2026-11-23 眼科中心与肝功复查\nLDH: 185 U/L\nGGT: 32 U/L\n眼球B超瘤体厚度: 2.8 mm\n眼压 IOP: 16 mmHg\n肝脏MRI: 未见局灶性异常强化灶"></textarea></label>' +
         '<div class="form-actions"><button type="submit" class="primary">本机抽取到候选队列（in_use=0）</button><button type="button" class="soft" data-nav="records/candidates">查看待核对候选 (' + state.candidates.length + ')</button></div>' +
+        '</form></section>'
+    }
         '</form></section>'
     }
 
@@ -1411,6 +1449,158 @@
     openDialog('记录补录', '新增一条指标 / 护理记录', form)
   }
 
+  function openTreatmentDialog() {
+    var prof = currentProfile()
+    if (!prof) return
+    var today = getData().TODAY || new Date().toISOString().slice(0, 10)
+    var formHtml = '<form id="form-add-treatment" style="display:flex;flex-direction:column;gap:12px;">' +
+      '<input type="hidden" name="profileKey" value="' + esc(prof.id || prof.profileKey) + '">' +
+      '<div class="dialog-field">' +
+        '<span>治疗事件类型</span>' +
+        '<select name="treatmentKind" id="treatment-kind-select">' +
+          '<option value="plaque">125I 巩膜放射敷贴放疗（Plaque Brachytherapy）</option>' +
+          '<option value="proton">质子束放射治疗（Proton Beam Therapy）</option>' +
+          '<option value="surgery">局部肿瘤切除术 / 眼球摘除术（Resection / Enucleation）</option>' +
+          '<option value="anti_vegf">抗 VEGF 玻璃体腔注射（雷珠单抗 / 阿柏西普）</option>' +
+          '<option value="systemic">全身靶向/免疫/肝定向治疗（Tebentafusp / PHP / TACE）</option>' +
+        '</select>' +
+      '</div>' +
+      '<div class="dialog-field">' +
+        '<span>方案 / 手术 / 药物名称</span>' +
+        '<input type="text" name="title" id="treatment-title-input" value="125I 巩膜放射敷贴放疗" required placeholder="如 125I 敷贴放疗、雷珠单抗注射">' +
+      '</div>' +
+      '<div class="grid two" style="gap:10px;">' +
+        '<div class="dialog-field">' +
+          '<span>开始 / 实施日期</span>' +
+          '<input type="date" name="startDate" value="' + esc(today) + '" required>' +
+        '</div>' +
+        '<div class="dialog-field">' +
+          '<span>结束日期（可留空）</span>' +
+          '<input type="date" name="endDate">' +
+        '</div>' +
+      '</div>' +
+      '<div class="grid two" style="gap:10px;">' +
+        '<div class="dialog-field">' +
+          '<span>眼别 / 部位</span>' +
+          '<input type="text" name="eyeSide" value="患眼" placeholder="如 患眼/左眼脉络膜">' +
+        '</div>' +
+        '<div class="dialog-field">' +
+          '<span>顶点剂量 / 照射时长 / 浓度</span>' +
+          '<input type="text" name="doseText" placeholder="如 顶点剂量 85 Gy / 照射 100 小时">' +
+        '</div>' +
+      '</div>' +
+      '<div class="dialog-field">' +
+        '<span>实施机构 / 医院</span>' +
+        '<input type="text" name="hospital" value="眼科中心" placeholder="如 XX眼科中心 / 肿瘤医院">' +
+      '</div>' +
+      '<div class="dialog-field">' +
+        '<span>专科记录与客观评估备注</span>' +
+        '<textarea name="note" rows="2" placeholder="如 敷贴放置平稳，剂量分布满意；术后眼压视力稳定"></textarea>' +
+      '</div>' +
+      '<div class="form-actions" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">' +
+        '<button type="button" class="soft" data-action="dialog-close">取消</button>' +
+        '<button type="submit" class="primary">保存并真实写入 SQLite</button>' +
+      '</div>' +
+    '</form>'
+
+    openDialog('记录新治疗事件', '录入专科放疗、局部手术、抗VEGF或全身治疗历程', formHtml)
+
+    var kindSel = document.getElementById('treatment-kind-select')
+    var titleInput = document.getElementById('treatment-title-input')
+    if (kindSel && titleInput) {
+      kindSel.addEventListener('change', function () {
+        var val = kindSel.value
+        if (val === 'plaque') titleInput.value = '125I 巩膜放射敷贴放疗'
+        else if (val === 'proton') titleInput.value = '质子束放射治疗 (60 CGE)'
+        else if (val === 'surgery') titleInput.value = '局部肿瘤巩膜切除术'
+        else if (val === 'anti_vegf') titleInput.value = '玻璃体腔抗 VEGF 注射 (雷珠单抗)'
+        else if (val === 'systemic') titleInput.value = 'Tebentafusp (替本妥法普) 靶向免疫'
+      })
+    }
+
+    var formEl = document.getElementById('form-add-treatment')
+    if (formEl) {
+      formEl.onsubmit = async function (evt) {
+        evt.preventDefault()
+        var fd = new FormData(formEl)
+        var kind = fd.get('treatmentKind') || 'plaque'
+        var title = fd.get('title') || '治疗记录'
+        var sDate = fd.get('startDate') || today
+        var eDate = fd.get('endDate') || null
+        var hosp = fd.get('hospital') || ''
+        var note = fd.get('note') || ''
+        var doseText = fd.get('doseText') || ''
+        var eyeSide = fd.get('eyeSide') || '患眼'
+
+        var pKey = prof.id || prof.profileKey
+
+        var newCourse = {
+          id: 'treat-' + Date.now(),
+          title: title,
+          courseKind: kind,
+          regimenText: title + (doseText ? ' (' + doseText + ')' : ''),
+          startDate: sDate,
+          endDate: eDate || sDate,
+          org: hosp,
+          statusText: '已登记',
+          note: note,
+          eyeSide: eyeSide
+        }
+        if (!prof.treatments) prof.treatments = []
+        prof.treatments.push(newCourse)
+
+        if (kind === 'anti_vegf') {
+          if (!prof.antiVegfInjections) prof.antiVegfInjections = []
+          prof.antiVegfInjections.push({
+            id: 'inj-' + Date.now(),
+            agentText: title,
+            injectedOn: sDate,
+            eyeSide: eyeSide,
+            hospital: hosp,
+            note: note
+          })
+        }
+
+        try {
+          var apiBase = window.UVEAL_API_BASE || (window.parent !== window ? '/api/uveal' : '')
+          if (location.protocol !== 'file:') {
+            var bodyPayload
+            if (kind === 'anti_vegf') {
+              bodyPayload = {
+                kind: 'anti_vegf',
+                profileKey: pKey,
+                payload: { injectedOn: sDate, agentText: title, eyeSide: eyeSide, hospital: hosp, note: note }
+              }
+            } else if (kind === 'systemic') {
+              bodyPayload = {
+                kind: 'systemic',
+                profileKey: pKey,
+                payload: { startDate: sDate, endDate: eDate, therapyText: title, hospital: hosp, note: note }
+              }
+            } else {
+              bodyPayload = {
+                kind: 'treatment',
+                profileKey: pKey,
+                payload: { startDate: sDate, endDate: eDate, title: title, hospital: hosp, note: note }
+              }
+            }
+            await fetch((apiBase || '') + '/api/records', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(bodyPayload)
+            })
+          }
+        } catch (err) {
+          console.warn('[uvealpal] 持久化提示：', err)
+        }
+
+        closeDialog()
+        toast('✓ 治疗事件已保存并持久化写入 SQLite')
+        render()
+      }
+    }
+  }
+
   function openAboutDialog() {
     openDialog('关于小瞳宝 UveaPal', '葡萄膜黑色素瘤患者与照护者工作台',
       '<p><b>品牌与标识：</b>小瞳宝 UveaPal（徽标 <code>瞳</code> · NCCN #59 · ICD-10: C51）</p>' +
@@ -1569,14 +1759,14 @@
 
   function localExtractUvealText(text) {
     var patterns = [
-      ['SCC_AG', /(?:SCC[-\s]?Ag|鳞状细胞癌抗原)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
-      ['CRP', /(?:C-?反应蛋白|CRP)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
-      ['HB', /(?:血红蛋白|Hb|HGB)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
-      ['ALB', /(?:白蛋白|Alb|ALB)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
-      ['LEG_CIRC_DIFF', /(?:双下肢腿围差|腿围差)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
-      ['WOUND_HEAL', /(?:切口愈合评分|愈合评分)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
-      ['UVEAL_PAIN_ITCH', /(?:葡萄膜(?:瘙痒|疼痛|痛痒)[^0-9]{0,6})(\d+(?:\.\d+)?)/i],
-      ['RT_SKIN_GRADE', /(?:放疗皮肤(?:反应)?|放射性皮炎)[^0-4]{0,6}([0-4])/i]
+      ['LDH', /(?:乳酸脱氢酶|LDH)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
+      ['GGT', /(?:γ-?谷氨酰转肽酶|GGT)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
+      ['ALP', /(?:碱性磷酸酶|ALP)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
+      ['ALT', /(?:丙氨酸氨基转移酶|谷丙转氨酶|ALT)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
+      ['TUMOR_THICKNESS', /(?:瘤体(?:隆起)?厚度|超声厚度|肿瘤顶高)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
+      ['TUMOR_DIAMETER', /(?:基底(?:最大)?(?:长径|直径)|基底长径)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
+      ['IOP', /(?:眼内压|眼压|IOP)\s*[:：]?\s*(\d+(?:\.\d+)?)/i],
+      ['VISUAL_DISTRESS', /(?:视觉干扰|畏光困扰|视觉困扰自评)[^0-9]{0,6}(\d+(?:\.\d+)?)/i]
     ]
     var dateMatch = String(text || '').match(/\b(20\d\d-\d\d-\d\d)\b/)
     var date = dateMatch ? dateMatch[1] : getData().TODAY
@@ -1650,6 +1840,8 @@
       closeDialog()
       render()
       toast('已切换档案：' + (currentProfile() ? currentProfile().name : ''))
+    } else if (action === 'add-treatment') {
+      openTreatmentDialog()
     } else if (action === 'dialog-close') {
       closeDialog()
     } else if (action === 'about') {

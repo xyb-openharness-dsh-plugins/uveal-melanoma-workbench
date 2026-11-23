@@ -1,6 +1,6 @@
 {
   "name": "@xyb-community/uveal-melanoma-workbench",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "葡萄膜黑色素瘤（Uveal Melanoma · 小瞳宝 UveaPal · NCCN #43）患者与照护者的本机优先工作台：眼部超声尺寸与 AJCC 分期、GNAQ/GNA11/BAP1/3号染色体单体/GEP 分子预后分层与 HLA-A*02:01 状态档案、保眼敷贴放疗/质子治疗与视力眼压随访、肝脏转移监测（肝脏 MRI/LDH/GGT/ALP）与小粉宝风格一图秀、临床试验三档匹配与私密三出口隔离",
   "private": true,
   "type": "module",
