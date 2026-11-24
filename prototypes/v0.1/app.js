@@ -958,12 +958,6 @@
         }).join('') : '<div class="empty"><h3>暂无眼压记录</h3></div>') +
         '</section></div>'
     }
-        (rtPts.length ? rtPts.map(function (p) {
-          var b = ctcaeRefBadge('RT_SKIN_GRADE', p.value)
-          return '<div class="row"><div><b>' + esc(p.date) + ' · ' + esc(p.org || '') + '</b><p>' + esc(p.method || '') + '</p></div><span class="pill ' + (b ? b.cls : 'grey') + '">' + fmtNum(p.value, 0) + ' 级</span></div>'
-        }).join('') : '<div class="empty"><h3>未行放疗或暂无放疗皮肤记录</h3></div>') +
-        '</section></div>'
-    }
 
     var dom = chartDomain(prof)
     var t0 = dom[0], t1 = dom[1]
@@ -1201,8 +1195,6 @@
         '<label><span class="form-label">粘贴眼科化验单 / 影像复查记录文本（支持本机抽取 LDH、GGT、ALP、眼球超声厚度、眼压 IOP 等）</span>' +
         '<textarea name="text" rows="5" placeholder="示例：\n2026-11-23 眼科中心与肝功复查\nLDH: 185 U/L\nGGT: 32 U/L\n眼球B超瘤体厚度: 2.8 mm\n眼压 IOP: 16 mmHg\n肝脏MRI: 未见局灶性异常强化灶"></textarea></label>' +
         '<div class="form-actions"><button type="submit" class="primary">本机抽取到候选队列（in_use=0）</button><button type="button" class="soft" data-nav="records/candidates">查看待核对候选 (' + state.candidates.length + ')</button></div>' +
-        '</form></section>'
-    }
         '</form></section>'
     }
 
